@@ -2,6 +2,15 @@
 
 All notable changes to Portfolio Tracker are documented here.
 
+## 1.8.3.5 - 2026-12-04
+
+- Swissquote mappings can pin the trading currency:
+  `SYMBOL = ISIN@EXCHANGE_ID:CURRENCY`, e.g. `JEPQ.L = IE000U9J8HX9@361:USD`.
+  A fully pinned listing is quoted directly without a search, because the
+  Swissquote search does not return every line (the LSE USD line of MLPD is
+  missing, only the GBX line is listed).
+- The `swissquote_lookup` action accepts an optional `currency`.
+
 ## 1.8.3.4 - 2026-11-23
 
 - New logo and integration icon (brand images for the HA UI and HACS).

@@ -1303,14 +1303,17 @@ class PortfolioOptionsFlow(config_entries.OptionsFlow):
                 yahoo_error = "cannot_connect"
             if quote is None and self._swissquote_primary_for(user_input):
                 # Yahoo does not know every listing; Swissquote may.
-                isin, exchange_id = safe_swissquote_mappings(
+                isin, exchange_id, currency = safe_swissquote_mappings(
                     entry_value(self._entry, CONF_SWISSQUOTE_MAPPINGS, "")
-                ).get(symbol, (None, None))
+                ).get(symbol, (None, None, None))
                 try:
                     quote = await SwissquoteClient(
                         async_get_clientsession(self.hass)
                     ).async_get_security_quote(
-                        symbol, isin=isin, exchange_id=exchange_id
+                        symbol,
+                        isin=isin,
+                        exchange_id=exchange_id,
+                        currency=currency,
                     )
                 except SwissquoteSecurityNotFound:
                     pass

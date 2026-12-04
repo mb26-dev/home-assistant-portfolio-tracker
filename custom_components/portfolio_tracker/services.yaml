@@ -17,3 +17,8 @@ swissquote_lookup:
           min: 0
           max: 100000
           mode: box
+    currency:
+      required: false
+      example: "USD"
+      selector:
+        text:

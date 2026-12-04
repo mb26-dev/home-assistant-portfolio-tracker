@@ -209,12 +209,14 @@ class PortfolioCoordinator(DataUpdateCoordinator[PortfolioData]):
                 raise RuntimeError("Unreachable Swissquote retry state")
 
         async def fetch_primary(symbol: str) -> Quote:
-            isin, exchange_id = swissquote_mappings.get(symbol, (None, None))
+            isin, exchange_id, currency = swissquote_mappings.get(
+                symbol, (None, None, None)
+            )
             async with request_limit:
                 for attempt in range(2):
                     try:
                         return await self.swissquote.async_get_security_quote(
-                            symbol, isin=isin, exchange_id=exchange_id
+                            symbol, isin=isin, exchange_id=exchange_id, currency=currency
                         )
                     except SwissquoteSecurityNotFound:
                         raise
@@ -228,10 +230,12 @@ class PortfolioCoordinator(DataUpdateCoordinator[PortfolioData]):
         async def fetch_primary_history(
             symbol: str,
         ) -> tuple[StockHistoryPoint, ...]:
-            isin, exchange_id = swissquote_mappings.get(symbol, (None, None))
+            isin, exchange_id, currency = swissquote_mappings.get(
+                symbol, (None, None, None)
+            )
             async with request_limit:
                 return await self.swissquote.async_get_security_history(
-                    symbol, isin=isin, exchange_id=exchange_id
+                    symbol, isin=isin, exchange_id=exchange_id, currency=currency
                 )
 
         async def fetch_swissquote_history(

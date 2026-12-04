@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "portfolio_tracker"
 PLATFORMS: Final = ["sensor", "binary_sensor"]
-FRONTEND_VERSION: Final = "1.8.3.4"
+FRONTEND_VERSION: Final = "1.8.3.5"
 FRONTEND_URL: Final = "/portfolio_tracker/frontend"
 
 CONF_PORTFOLIO_NAME: Final = "portfolio_name"
@@ -152,15 +152,20 @@ class SwissquoteMappingError(ValueError):
     """Raised for an invalid Swissquote mapping line."""
 
 
-def parse_swissquote_mappings(text) -> dict[str, tuple[str | None, int | None]]:
-    """Parse ``SYMBOL = ISIN[@EXCHANGE_ID]`` lines.
+SwissquoteMapping = tuple[str | None, int | None, str | None]
+
+
+def parse_swissquote_mappings(text) -> dict[str, SwissquoteMapping]:
+    """Parse ``SYMBOL = ISIN[@EXCHANGE_ID[:CURRENCY]]`` lines.
 
     ``AAPL = US0378331005`` pins a listing by ISIN, ``NOVN.SW = @4`` keeps the
     ticker lookup but forces a Swissquote exchange ID, and
-    ``AAPL = US0378331005@1234`` does both. Empty lines and ``#`` comments are
-    ignored.
+    ``AAPL = US0378331005@1234`` does both. A trailing ``:CURRENCY`` picks the
+    trading currency when an exchange lists the same ISIN more than once, e.g.
+    ``JEPQ.L = IE000U9J8HX9@361:USD`` for the USD line on the LSE. Empty lines
+    and ``#`` comments are ignored.
     """
-    mappings: dict[str, tuple[str | None, int | None]] = {}
+    mappings: dict[str, SwissquoteMapping] = {}
     for line_number, raw_line in enumerate(str(text or "").splitlines(), start=1):
         line = raw_line.split("#", 1)[0].strip()
         if not line:
@@ -177,6 +182,12 @@ def parse_swissquote_mappings(text) -> dict[str, tuple[str | None, int | None]]:
             len(isin) != 12 or not isin[:2].isalpha() or not isin.isalnum()
         ):
             raise SwissquoteMappingError(f"line {line_number}: invalid ISIN")
+        exchange_part, _, currency_part = exchange_part.partition(":")
+        currency = currency_part.strip().upper() or None
+        if currency is not None and (
+            len(currency) != 3 or not currency.isalpha() or not exchange_part.strip()
+        ):
+            raise SwissquoteMappingError(f"line {line_number}: invalid currency")
         exchange_id: int | None = None
         if exchange_part.strip():
             try:
@@ -187,11 +198,11 @@ def parse_swissquote_mappings(text) -> dict[str, tuple[str | None, int | None]]:
                 ) from err
         if isin is None and exchange_id is None:
             raise SwissquoteMappingError(f"line {line_number}: empty mapping")
-        mappings[symbol] = (isin, exchange_id)
+        mappings[symbol] = (isin, exchange_id, currency)
     return mappings
 
 
-def safe_swissquote_mappings(text) -> dict[str, tuple[str | None, int | None]]:
+def safe_swissquote_mappings(text) -> dict[str, SwissquoteMapping]:
     """Parse mappings, ignoring the whole block if it is invalid."""
     try:
         return parse_swissquote_mappings(text)

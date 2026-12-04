@@ -31,6 +31,7 @@ LOOKUP_SCHEMA = vol.Schema(
         vol.Required("symbol"): vol.All(str, vol.Length(min=1, max=80)),
         vol.Optional("isin", default=""): str,
         vol.Optional("exchange_id"): vol.Coerce(int),
+        vol.Optional("currency", default=""): str,
     }
 )
 
@@ -47,8 +48,11 @@ async def _async_lookup(call: ServiceCall) -> ServiceResponse:
     symbol = str(call.data["symbol"]).strip().upper()
     isin = str(call.data.get("isin") or "").strip().upper() or None
     exchange_id = call.data.get("exchange_id")
+    currency = str(call.data.get("currency") or "").strip().upper() or None
     client = SwissquoteClient(async_get_clientsession(call.hass))
     tickers, currencies = security_search_hints(symbol)
+    if currency:
+        currencies = (currency,)
     search_terms = [isin] if isin else list(tickers)
 
     results: dict[str, list[dict[str, Any]]] = {}
@@ -72,10 +76,15 @@ async def _async_lookup(call: ServiceCall) -> ServiceResponse:
 
     quote: dict[str, Any] | None = None
     quote_error: str | None = None
+    if selected is None and isin and exchange_id is not None and currency:
+        selected = {"isin": isin, "exchangeId": exchange_id, "currency": currency}
     if selected is not None:
         try:
             result = await client.async_get_security_quote(
-                symbol, isin=isin, exchange_id=exchange_id
+                symbol,
+                isin=isin,
+                exchange_id=exchange_id,
+                currency=currency,
             )
         except SwissquoteSecurityNotFound:
             quote_error = "not found"

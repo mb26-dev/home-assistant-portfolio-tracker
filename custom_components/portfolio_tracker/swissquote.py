@@ -37,7 +37,7 @@ HISTORY_URL = (
 HEADERS = {
     "Accept": "application/json",
     "Accept-Language": "en-US,en;q=0.9",
-    "User-Agent": "Home-Assistant-Portfolio-Tracker/1.8.3.4",
+    "User-Agent": "Home-Assistant-Portfolio-Tracker/1.8.3.5",
 }
 VENUE_EXCHANGE_IDS = {"six": 4, "swiss_dots": 672}
 # A failed security lookup is not repeated before this many seconds.
@@ -99,8 +99,8 @@ class SwissquoteClient:
     def __init__(self, session: ClientSession) -> None:
         self._session = session
         self._instruments: dict[tuple[str, str], dict] = {}
-        self._securities: dict[tuple[str, str, int | None], dict] = {}
-        self._security_misses: dict[tuple[str, str, int | None], float] = {}
+        self._securities: dict[tuple[str, str, int | None, str], dict] = {}
+        self._security_misses: dict[tuple[str, str, int | None, str], float] = {}
 
     async def async_search(self, search_text: str) -> list[dict]:
         """Return normalized Swissquote search items.
@@ -135,10 +135,11 @@ class SwissquoteClient:
         *,
         isin: str | None = None,
         exchange_id: int | None = None,
+        currency: str | None = None,
     ) -> Quote:
         """Fetch a stock, ETF or fund quote by ticker or ISIN."""
         item = await self.async_resolve_security(
-            symbol, isin=isin, exchange_id=exchange_id
+            symbol, isin=isin, exchange_id=exchange_id, currency=currency
         )
         isin_value, exchange, currency = _stock_key(item)
         payload = await self._async_get_json(
@@ -162,10 +163,11 @@ class SwissquoteClient:
         *,
         isin: str | None = None,
         exchange_id: int | None = None,
+        currency: str | None = None,
     ) -> tuple[StockHistoryPoint, ...]:
         """Fetch 30 days of daily history for a stock, ETF or fund."""
         item = await self.async_resolve_security(
-            symbol, isin=isin, exchange_id=exchange_id
+            symbol, isin=isin, exchange_id=exchange_id, currency=currency
         )
         isin_value, exchange, currency = _stock_key(item)
         end = date.today()
@@ -193,11 +195,27 @@ class SwissquoteClient:
         *,
         isin: str | None = None,
         exchange_id: int | None = None,
+        currency: str | None = None,
     ) -> dict:
         """Resolve and cache the Swissquote listing for one security."""
         normalized_symbol = symbol.strip().upper()
         normalized_isin = (isin or "").strip().upper()
-        cache_key = (normalized_symbol, normalized_isin, exchange_id)
+        normalized_currency = (currency or "").strip().upper()
+        if normalized_isin and exchange_id is not None and normalized_currency:
+            # A fully pinned listing needs no search. The search does not
+            # return every line: the LSE USD line of IE00B8CJW150 (MLPD) is
+            # missing while the GBX line (MLPP) is listed.
+            return {
+                "isin": normalized_isin,
+                "exchangeId": exchange_id,
+                "currency": normalized_currency,
+            }
+        cache_key = (
+            normalized_symbol,
+            normalized_isin,
+            exchange_id,
+            normalized_currency,
+        )
         item = self._securities.get(cache_key)
         if item is not None:
             return item
@@ -206,6 +224,8 @@ class SwissquoteClient:
             raise SwissquoteSecurityNotFound(normalized_symbol)
 
         tickers, currencies = security_search_hints(normalized_symbol)
+        if normalized_currency:
+            currencies = (normalized_currency,)
         search_terms = [normalized_isin] if normalized_isin else list(tickers)
         for search_term in search_terms:
             if not search_term:

@@ -83,7 +83,7 @@
         },
         "data_description": {
           "swissquote_primary": "Kurse für Aktien, ETFs und Fonds werden zuerst bei Swissquote abgefragt. Findet Swissquote kein eindeutiges Listing, wird Yahoo Finance verwendet.",
-          "swissquote_mappings": "Eine Zeile pro Symbol: SYMBOL = ISIN oder SYMBOL = ISIN@BÖRSEN_ID oder SYMBOL = @BÖRSEN_ID. Beispiel: AAPL = US0378331005. ISIN und Börsen-ID findest du mit der Aktion swissquote_lookup."
+          "swissquote_mappings": "Eine Zeile pro Symbol: SYMBOL = ISIN oder SYMBOL = ISIN@BÖRSEN_ID oder SYMBOL = @BÖRSEN_ID. Mit :WÄHRUNG wählst du eine Handelswährung, wenn eine Börse das Papier in mehreren Währungen führt, z. B. JEPQ.L = IE000U9J8HX9@361:USD. Beispiel: AAPL = US0378331005. ISIN und Börsen-ID findest du mit der Aktion swissquote_lookup."
         }
       },
       "add_holding": {
@@ -279,7 +279,7 @@
       "swissquote_cannot_connect": "Swissquote konnte nicht erreicht werden.",
       "swissquote_warrant_not_found": "Swissquote hat diese Valorennummer am ausgewählten Handelsplatz nicht gefunden.",
       "insufficient_quantity": "Dieser Verkauf überschreitet den am gewählten Datum verfügbaren Bestand.",
-      "invalid_swissquote_mapping": "Ungültige Swissquote-Zuordnung. Format: SYMBOL = ISIN, SYMBOL = ISIN@BÖRSEN_ID oder SYMBOL = @BÖRSEN_ID, eine pro Zeile."
+      "invalid_swissquote_mapping": "Ungültige Swissquote-Zuordnung. Format: SYMBOL = ISIN, SYMBOL = ISIN@BÖRSEN_ID[:WÄHRUNG] oder SYMBOL = @BÖRSEN_ID[:WÄHRUNG], eine pro Zeile."
     }
   },
   "selector": {
@@ -595,6 +595,10 @@
         "exchange_id": {
           "name": "Börsen-ID",
           "description": "Optionale Swissquote-Börsen-ID."
+        },
+        "currency": {
+          "name": "Währung",
+          "description": "Optionale Handelswährung des Listings, z. B. USD."
         }
       }
     }

@@ -83,7 +83,7 @@
         },
         "data_description": {
           "swissquote_primary": "Les cours des actions, ETF et fonds sont d'abord chargés depuis Swissquote. Yahoo Finance est utilisé si Swissquote ne trouve pas de cotation univoque.",
-          "swissquote_mappings": "Une ligne par symbole : SYMBOLE = ISIN, SYMBOLE = ISIN@ID_BOURSE ou SYMBOLE = @ID_BOURSE. Exemple : AAPL = US0378331005."
+          "swissquote_mappings": "Une ligne par symbole : SYMBOLE = ISIN, SYMBOLE = ISIN@ID_BOURSE ou SYMBOLE = @ID_BOURSE. Ajoutez :DEVISE pour choisir une ligne quand une bourse cote le titre en plusieurs devises, p. ex. JEPQ.L = IE000U9J8HX9@361:USD. Exemple : AAPL = US0378331005."
         }
       },
       "add_holding": {
@@ -279,7 +279,7 @@
       "swissquote_cannot_connect": "Impossible de se connecter à Swissquote.",
       "swissquote_warrant_not_found": "Swissquote n'a pas trouvé ce numéro de valeur sur la place de négoce sélectionnée.",
       "insufficient_quantity": "Cette vente dépasserait la quantité disponible à la date sélectionnée.",
-      "invalid_swissquote_mapping": "Correspondance Swissquote invalide. Format : SYMBOLE = ISIN, SYMBOLE = ISIN@ID_BOURSE ou SYMBOLE = @ID_BOURSE, une par ligne."
+      "invalid_swissquote_mapping": "Correspondance Swissquote invalide. Format : SYMBOLE = ISIN, SYMBOLE = ISIN@ID_BOURSE[:DEVISE] ou SYMBOLE = @ID_BOURSE[:DEVISE], une par ligne."
     }
   },
   "selector": {
@@ -595,6 +595,10 @@
         "exchange_id": {
           "name": "ID de bourse",
           "description": "ID de bourse Swissquote facultatif."
+        },
+        "currency": {
+          "name": "Devise",
+          "description": "Devise de cotation facultative, p. ex. USD."
         }
       }
     }

@@ -83,7 +83,7 @@
         },
         "data_description": {
           "swissquote_primary": "Le quotazioni di azioni, ETF e fondi vengono caricate prima da Swissquote. Se Swissquote non trova una quotazione univoca, si usa Yahoo Finance.",
-          "swissquote_mappings": "Una riga per simbolo: SIMBOLO = ISIN, SIMBOLO = ISIN@ID_BORSA oppure SIMBOLO = @ID_BORSA. Esempio: AAPL = US0378331005."
+          "swissquote_mappings": "Una riga per simbolo: SIMBOLO = ISIN, SIMBOLO = ISIN@ID_BORSA oppure SIMBOLO = @ID_BORSA. Aggiungi :VALUTA per scegliere una riga quando una borsa quota il titolo in più valute, ad es. JEPQ.L = IE000U9J8HX9@361:USD. Esempio: AAPL = US0378331005."
         }
       },
       "add_holding": {
@@ -279,7 +279,7 @@
       "swissquote_cannot_connect": "Impossibile connettersi a Swissquote.",
       "swissquote_warrant_not_found": "Swissquote non ha trovato questo numero di valore nella sede di negoziazione selezionata.",
       "insufficient_quantity": "Questa vendita supererebbe la quantità disponibile alla data selezionata.",
-      "invalid_swissquote_mapping": "Associazione Swissquote non valida. Formato: SIMBOLO = ISIN, SIMBOLO = ISIN@ID_BORSA oppure SIMBOLO = @ID_BORSA, una per riga."
+      "invalid_swissquote_mapping": "Associazione Swissquote non valida. Formato: SIMBOLO = ISIN, SIMBOLO = ISIN@ID_BORSA[:VALUTA] oppure SIMBOLO = @ID_BORSA[:VALUTA], una per riga."
     }
   },
   "selector": {
@@ -595,6 +595,10 @@
         "exchange_id": {
           "name": "ID borsa",
           "description": "ID borsa Swissquote facoltativo."
+        },
+        "currency": {
+          "name": "Valuta",
+          "description": "Valuta di quotazione facoltativa, ad es. USD."
         }
       }
     }

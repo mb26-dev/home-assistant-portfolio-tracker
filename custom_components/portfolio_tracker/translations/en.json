@@ -83,7 +83,7 @@
         },
         "data_description": {
           "swissquote_primary": "Quotes for stocks, ETFs and funds are loaded from Swissquote first. Yahoo Finance is used whenever Swissquote has no unambiguous listing.",
-          "swissquote_mappings": "One line per symbol: SYMBOL = ISIN or SYMBOL = ISIN@EXCHANGE_ID or SYMBOL = @EXCHANGE_ID. Example: AAPL = US0378331005. Use the swissquote_lookup action to find ISINs and exchange IDs."
+          "swissquote_mappings": "One line per symbol: SYMBOL = ISIN or SYMBOL = ISIN@EXCHANGE_ID or SYMBOL = @EXCHANGE_ID. Add :CURRENCY to pick one line when an exchange lists a security in several currencies, e.g. JEPQ.L = IE000U9J8HX9@361:USD. Example: AAPL = US0378331005. Use the swissquote_lookup action to find ISINs and exchange IDs."
         }
       },
       "add_holding": {
@@ -279,7 +279,7 @@
       "swissquote_cannot_connect": "Could not connect to Swissquote.",
       "swissquote_warrant_not_found": "Swissquote did not find this valor number on the selected trading venue.",
       "insufficient_quantity": "This sale would exceed the available quantity at the selected date.",
-      "invalid_swissquote_mapping": "Invalid Swissquote mapping. Use SYMBOL = ISIN, SYMBOL = ISIN@EXCHANGE_ID or SYMBOL = @EXCHANGE_ID, one per line."
+      "invalid_swissquote_mapping": "Invalid Swissquote mapping. Use SYMBOL = ISIN, SYMBOL = ISIN@EXCHANGE_ID[:CURRENCY] or SYMBOL = @EXCHANGE_ID[:CURRENCY], one per line."
     }
   },
   "selector": {
@@ -595,6 +595,10 @@
         "exchange_id": {
           "name": "Exchange ID",
           "description": "Optional Swissquote exchange ID."
+        },
+        "currency": {
+          "name": "Currency",
+          "description": "Optional trading currency of the listing, e.g. USD."
         }
       }
     }
